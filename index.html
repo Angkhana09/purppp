@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purpeech: มนตราแห่งสวนดอกไม้พีช</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500&family=Sarabun:ital,wght@0,300;0,400;1,300&family=Itim&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --purple: #8e74b3;
+            --peach: #ffb7b2;
+            --deep-purple: #4a306d;
+            --soft-white: #fff5f5;
+            --accent-pink: #ff85a2;
+            --glass: rgba(255, 255, 255, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #4a306d, #8e74b3, #ffb7b2, #ffcad4);
+            background-size: 400% 400%;
+            animation: gradientBG 10s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--deep-purple);
+            overflow: hidden;
+            padding: 20px;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Animation */
+        @keyframes floating {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(1deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 40px;
+            padding: 40px;
+            width: 100%;
+            max-width: 550px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            position: relative;
+            z-index: 10;
+            animation: floating 6s ease-in-out infinite;
+        }
+
+        h1, h2 {
+            font-family: 'Itim', cursive;
+            margin-bottom: 20px;
+            color: white;
+            text-shadow: 2px 2px 8px rgba(142, 116, 179, 0.6);
+        }
+
+        .chunibyo-quote {
+            font-family: 'Itim', cursive;
+            font-size: 1.1rem;
+            color: var(--soft-white);
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            color: #fff;
+        }
+
+        .btn {
+            background: white;
+            color: var(--deep-purple);
+            border: none;
+            padding: 14px 25px;
+            border-radius: 25px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            margin-bottom: 12px;
+            font-family: 'Mitr', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            background: var(--soft-white);
+            box-shadow: 0 8px 25px rgba(255, 133, 162, 0.4);
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+        .btn.correct { background: #b2ffbc !important; color: #2d5a27; }
+        .btn.wrong { background: #ffb2b2 !important; color: #5a2727; }
+
+        .btn-start {
+            width: auto;
+            padding: 15px 50px;
+            font-size: 1.3rem;
+            background: linear-gradient(45deg, #fff, var(--peach));
+            border: 2px solid white;
+            color: var(--deep-purple);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-pink), var(--peach));
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #start-screen, #quiz-screen, #result-screen {
+            display: none;
+        }
+
+        .active {
+            display: block !important;
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Decorative Particles */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            from { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        .rank-card {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 15px;
+            border: 1px dashed white;
+        }
+
+        #score-display {
+            font-family: 'Itim', cursive;
+            font-size: 4rem;
+            color: white;
+            margin: 10px 0;
+            filter: drop-shadow(0 0 10px var(--accent-pink));
+        }
+
+        .feedback-emoji {
+            position: absolute;
+            font-size: 2rem;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            opacity: 0;
+            z-index: 20;
+        }
+
+        @keyframes emojiFloat {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -100%) scale(1.5); opacity: 1; }
+            100% { transform: translate(-50%, -150%) scale(1); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="particle-container"></div>
+    <div id="emoji-layer" class="feedback-emoji"></div>
+
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="start-screen" class="active">
+            <p class="chunibyo-quote">🌸 "ในป่าแห่งท่วงทำนองที่ไม่มีวันสิ้นสุด..." 🌸</p>
+            <h1 style="font-size: 2.5rem;">Purpeech<br>Mystic Quiz</h1>
+            <p style="margin-bottom: 25px; color: white; font-weight: 300;">ปลุกวิญญาณศิลปินในตัวคุณ<br>แล้วออกเดินทางไปกับกลีบดอกไม้พีช</p>
+            <button class="btn btn-start" onclick="startQuiz()">✨ เริ่มพิธีกรรม ✨</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p id="current-quote" class="chunibyo-quote">"quote"</p>
+            <h2 id="current-question" class="question-text">คำถามกำลังเดินทางมา...</h2>
+            <div id="options-container"></div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen">
+            <p class="chunibyo-quote">🔮 "ผลพยากรณ์แห่งโชคชะตา" 🔮</p>
+            <div id="score-display">0/15</div>
+            <div class="rank-card">
+                <h2 id="rank-title" style="color: var(--accent-pink); margin-bottom: 10px;"></h2>
+                <p id="rank-desc" style="color: white; font-size: 0.95rem;"></p>
+            </div>
+            <button class="btn" style="margin-top: 25px; background: var(--accent-pink); color: white;" onclick="location.reload()">🌌 จุติใหม่อีกครั้ง</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { quote: "ท่ามกลางเศษซากของความทรงจำ...", q: "วง Purpeech มีจุดกำเนิดมาจากจังหวัดใด?", options: ["กรุงเทพฯ", "เชียงใหม่", "ขอนแก่น", "ภูเก็ต"], correct: 1 },
+            { quote: "เสียงฝีเท้าบนทางที่ไม่มีที่สิ้นสุด...", q: "ชื่อวง Purpeech คือสีม่วงผสมกับผลไม้อะไร?", options: ["องุ่น", "พีช", "มังคุด", "พรุน"], correct: 1 },
+            { quote: "หากการรอคอยคือดาบสองคม...", q: "เพลง 'หากจะเพียงขอ' ท่อนต่อไปคืออะไร?", options: ["ให้เธอไม่จากไป", "ให้โลกหยุดหมุน", "ให้ฉันได้กอดเธอไว้", "ให้เราได้พบกัน"], correct: 2 },
+            { quote: "ในวันที่ท้องฟ้ากลายเป็นสีคราม...", q: "ซิงเกิลแรกที่ทำให้คนรู้จักคือ?", options: ["ทิ้งไว้อย่างนั้น", "หากจะเพียงขอ", "ภาพจำ", "พะวง"], correct: 1 },
+            { quote: "ท่วงทำนองข้ามกาลเวลา...", q: "นักร้องนำนามแฝงว่าอะไร?", options: ["เร็กเก้", "เรย์", "เรซ", "เร"], correct: 3 },
+            { quote: "ดอกไม้ที่เบ่งบานในกาลที่ถูกลืม...", q: "เพลง 'ดอกไม้ไฟ' เปรียบความรักเป็นเหมือน?", options: ["ดวงดาว", "แสงไฟหน้าผับ", "สิ่งที่สวยงามแต่หายไปเร็ว", "ความมืดมิด"], correct: 2 },
+            { quote: "จดหมายที่เขียนด้วยหมึกหยาดน้ำตา...", q: "สมาชิกในวงมีกี่คน?", options: ["3 คน", "4 คน", "5 คน", "6 คน"], correct: 2 },
+            { quote: "เงาสะท้อนในกระจกที่แตกร้าว...", q: "ค่ายเพลงปัจจุบันคือค่ายใด?", options: ["MILK! BKK", "Smallroom", "What the Duck", "Gene Lab"], correct: 0 },
+            { quote: "แม้จักรวาลจะล่มสลาย...", q: "เพลง 'ทิ้งไว้อย่างนั้น' มีเนื้อหาเกี่ยวกับ?", options: ["เที่ยวทะเล", "การปล่อยวาง", "กินข้าวคนเดียว", "สอบตก"], correct: 1 },
+            { quote: "สายลมพัดพาความฝันมาสู่เรา...", q: "เครื่องดนตรีชิ้นใดที่โดดเด่นมากในวง?", options: ["ขลุ่ยผิว", "เปียโนไฟฟ้า", "กีตาร์โปร่งและประสานเสียง", "ทรัมเป็ต"], correct: 2 },
+            { quote: "รอยยิ้มภายใต้หน้ากากความเศร้า...", q: "ชื่อจริงของ 'เร' คือ?", options: ["สราวุฒิ", "ศรัณย์", "พชร", "ศิรสิทธิ์"], correct: 1 },
+            { quote: "ความห่วงใยในเขาวงกต...", q: "เพลง 'พะวง' หมายถึงความรู้สึกใด?", options: ["ความโกรธ", "ความห่วงกังวล", "ความดีใจ", "ความเฉยเมย"], correct: 1 },
+            { quote: "กาลครั้งหนึ่งในป่าลึก...", q: "MV ของวงมักมี Mood แบบไหน?", options: ["Cyberpunk", "Vintage/Cinematic", "Horror", "Action"], correct: 1 },
+            { quote: "การเดินทางที่ไร้เข็มทิศ...", q: "แฟนคลับมักเรียกตัวเองว่าอะไร?", options: ["ชาวสวน", "ชาวพีช", "ลูกลูก", "ถูกทุกข้อ"], correct: 1 },
+            { quote: "ก่อนแสงสุดท้ายจะเลือนหาย...", q: "เอกลักษณ์การร้องของเรคือ?", options: ["แร็ป", "เสียงนุ่มและลูกเอื้อนเฉพาะตัว", "ตะโกน", "โอเปร่า"], correct: 1 }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let shuffledQuestions = [];
+        let canAnswer = true;
+
+        function createParticles() {
+            const container = document.getElementById('particle-container');
+            const types = ['🌸', '✨', '🍑', '💖', '☁️'];
+            setInterval(() => {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.innerText = types[Math.floor(Math.random() * types.length)];
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                p.style.duration = (Math.random() * 3 + 4) + 's';
+                p.style.animationDuration = p.style.duration;
+                container.appendChild(p);
+                setTimeout(() => p.remove(), 7000);
+            }, 300);
+        }
+
+        function startQuiz() {
+            shuffledQuestions = [...questions].sort(() => Math.random() - 0.5);
+            document.getElementById('start-screen').classList.remove('active');
+            document.getElementById('quiz-screen').classList.add('active');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            canAnswer = true;
+            const q = shuffledQuestions[currentQuestionIndex];
+            document.getElementById('current-quote').innerText = `"${q.quote}"`;
+            document.getElementById('current-question').innerText = q.q;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            const progress = (currentQuestionIndex / shuffledQuestions.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+        }
+
+        function spawnEmoji(isCorrect) {
+            const emojiLayer = document.getElementById('emoji-layer');
+            emojiLayer.innerText = isCorrect ? '✨' : '💧';
+            emojiLayer.style.animation = 'none';
+            void emojiLayer.offsetWidth; // Trigger reflow
+            emojiLayer.style.animation = 'emojiFloat 1s forwards';
+        }
+
+        function checkAnswer(selected, btn) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const correct = shuffledQuestions[currentQuestionIndex].correct;
+            const isCorrect = selected === correct;
+
+            if (isCorrect) {
+                score++;
+                btn.classList.add('correct');
+                btn.innerText = '✅ ' + btn.innerText;
+            } else {
+                btn.classList.add('wrong');
+                btn.innerText = '❌ ' + btn.innerText;
+                // Show correct one
+                const btns = document.querySelectorAll('#options-container .btn');
+                btns[correct].classList.add('correct');
+            }
+
+            spawnEmoji(isCorrect);
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < shuffledQuestions.length) {
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+            }, 1200);
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.remove('active');
+            document.getElementById('result-screen').classList.add('active');
+            document.getElementById('score-display').innerText = `${score}/${shuffledQuestions.length}`;
+            
+            const title = document.getElementById('rank-title');
+            const desc = document.getElementById('rank-desc');
+            
+            if(score <= 4) {
+                title.innerText = "มนุษย์เดินดินผู้ไร้ท่วงทำนอง 🍃";
+                desc.innerText = "เจ้ายังเป็นเพียงนักเดินทางที่บังเอิญผ่านมา... ลองหลับตาแล้วฟังเสียงเรียกของสวนดอกไม้อีกครั้งสิ";
+            } else if(score <= 8) {
+                title.innerText = "นักเดินทางในสายหมอก 🌫️";
+                desc.innerText = "ความอบอุ่นเริ่มซึมซาบเข้าสู่หัวใจ แต่เงามืดแห่งความไม่รู้ยังบังตา... เดินทางต่อไปนะเจ้าตัวน้อย";
+            } else if(score <= 12) {
+                title.innerText = "อัศวินศักดิ์สิทธิ์แห่งสวนพีช 🛡️";
+                desc.innerText = "ท่วงทำนองของเจ้าช่างแข็งแกร่ง! เจ้าคือผู้ปกป้องความฝันและเสียงดนตรีที่แท้จริง ประทับใจยิ่งนัก!";
+            } else {
+                title.innerText = "ร่างทรงเทพเจ้า Purpeech 👑";
+                desc.innerText = "โอ้ผู้จุติ! ท่านไม่ได้แค่ฟังดนตรี แต่ท่านคือตัวตนแห่งทำนองทั้งปวง ทุกย่างก้าวของท่านคือบทเพลง!";
+            }
+        }
+
+        window.onload = createParticles;
+    </script>
+</body>
+</html>
